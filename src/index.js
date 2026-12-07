@@ -29,6 +29,7 @@ import Home from './components/Home';
 import ReferenceDirectQueryResults from './components/Reference/ReferenceDirectQueryResults';
 import MDElement from './components/MDElement';
 import Education from './components/Education/Education';
+import DocPage from './components/DocPage';
 
 //import '@fontsource/roboto/300.css';
 //import '@fontsource/roboto/400.css';
@@ -198,7 +199,167 @@ const router = createBrowserRouter([
                         element: <Action selectedForm="image" />,
                     }
                 ]
-            }
+            },
+            {
+                path: "docs/*",
+                element: <DocPage/>
+            },
+            /* 
+                The following are paths specified in pbot-static code. Each has a redirect to 
+                make the urls consistent.
+            */
+            {
+                path: "Register.md",
+                element: <Navigate to="/howto/register" replace/>
+            },
+            {
+                path: "/howto/register",
+                element: <MDElement path="HowTo/Register.md"/>
+            },
+            {
+                path: "Person.md",
+                element: <Navigate to="/howto/person" replace/>
+            },
+            {
+                path: "/howto/person",
+                element: <MDElement path="HowTo/Person.md"/>
+            },
+            {
+                path: "Group.md",
+                element: <Navigate to="/howto/group" replace/>
+            },
+            {
+                path: "/howto/group",
+                element: <MDElement path="HowTo/Group.md"/>
+            },
+            {
+                path: "Reference.md",
+                element: <Navigate to="/howto/reference" replace/>
+            },
+            {
+                path: "/howto/reference",
+                element: <MDElement path="HowTo/Reference.md"/>
+            },
+            {
+                path: "Collection.md",
+                element: <Navigate to="/howto/collection" replace/>
+            },
+            {
+                path: "/howto/collection",
+                element: <MDElement path="HowTo/Collection.md"/>
+            },
+            {
+                path: "Specimen.md",
+                element: <Navigate to="/howto/specimen" replace/>
+            },
+            {
+                path: "/howto/specimen",
+                element: <MDElement path="HowTo/Specimen.md"/>
+            },
+            {
+                path: "Image.md",
+                element: <Navigate to="/howto/image" replace/>
+            },
+            {
+                path: "/howto/image",
+                element: <MDElement path="HowTo/Image.md"/>
+            },
+            {
+                path: "Description.md",
+                element: <Navigate to="/howto/description" replace/>
+            },
+            {
+                path: "/howto/description",
+                element: <MDElement path="HowTo/Description.md"/>
+            },
+            {
+                path: "OTU.md",
+                element: <Navigate to="/howto/otu" replace/>
+            },
+            {
+                path: "/howto/otu",
+                element: <MDElement path="HowTo/OTU.md"/>
+            },
+            {
+                path: "Schema.md",
+                element: <Navigate to="/howto/schema" replace/>
+            },
+            {
+                path: "/howto/schema",
+                element: <MDElement path="HowTo/Schema.md"/>
+            },
+            {
+                path: "Character.md",
+                element: <Navigate to="/howto/character" replace/>
+            },
+            {
+                path: "/howto/character",
+                element: <MDElement path="HowTo/Character.md"/>
+            },
+            {
+                path: "State.md",
+                element: <Navigate to="/howto/state" replace/>
+            },
+            {
+                path: "/howto/state",
+                element: <MDElement path="HowTo/State.md"/>
+            },
+            {
+                path: "Synonym.md",
+                element: <Navigate to="/howto/synonym" replace/>
+            },
+            {
+                path: "/howto/synonym",
+                element: <MDElement path="HowTo/Synonym.md"/>
+            },
+            {
+                path: "Comment.md",
+                element: <Navigate to="/howto/comment" replace/>
+            },
+            {
+                path: "/howto/comment",
+                element: <MDElement path="HowTo/Comment.md"/>
+            },
+            {
+                path: "Explore.md",
+                element: <Navigate to="/howto/explore" replace/>
+            },
+            {
+                path: "/howto/explore",
+                element: <MDElement path="HowTo/Explore.md"/>
+            },
+            {
+                path: "PublishedData.md",
+                element: <Navigate to="/howto/publisheddata" replace/>
+            },
+            {
+                path: "/HowTo/PublishedData.md",
+                element: <Navigate to="/howto/publisheddata" replace/>
+            },
+            {
+                path: "/howto/publisheddata",
+                element: <MDElement path="HowTo/PublishedData.md"/>
+            },
+            {
+                path: "ProTips.md",
+                element: <Navigate to="/howto/protips" replace/>
+            },
+            {
+                path: "/HowTo/ProTips.md",
+                element: <Navigate to="/howto/protips" replace/>
+            },
+            {
+                path: "/howto/protips",
+                element: <MDElement path="HowTo/ProTips.md"/>
+            },
+            {
+                path: "NodeTypes.md",
+                element: <Navigate to="/howto/nodetypes" replace/>
+            },
+            {
+                path: "/howto/nodetypes",
+                element: <MDElement path="HowTo/NodeTypes.md"/>
+            },
         ]
     },
     //Note: In React Router, nesting of routes reflects embedded presentation, not api functionality. Since direct query pages are not embedded in any other component, these routes must exist at the top level.
@@ -227,164 +388,6 @@ const router = createBrowserRouter([
         //path: "/Collection/:collectionid"",
         element: <CollectionDirectQueryResults/>
     },
-
-    /* 
-        The following are paths specified in pbot-static code. Each has a redirect to 
-        make the urls consistent.
-    */
-    {
-        path: "Register.md",
-        element: <Navigate to="/howto/register" replace/>
-    },
-    {
-        path: "/howto/register",
-        element: <MDElement path="HowTo/Register.md"/>
-    },
-    {
-        path: "Person.md",
-        element: <Navigate to="/howto/person" replace/>
-    },
-    {
-        path: "/howto/person",
-        element: <MDElement path="HowTo/Person.md"/>
-    },
-    {
-        path: "Group.md",
-        element: <Navigate to="/howto/group" replace/>
-    },
-    {
-        path: "/howto/group",
-        element: <MDElement path="HowTo/Group.md"/>
-    },
-    {
-        path: "Reference.md",
-        element: <Navigate to="/howto/reference" replace/>
-    },
-    {
-        path: "/howto/reference",
-        element: <MDElement path="HowTo/Reference.md"/>
-    },
-    {
-        path: "Collection.md",
-        element: <Navigate to="/howto/collection" replace/>
-    },
-    {
-        path: "/howto/collection",
-        element: <MDElement path="HowTo/Collection.md"/>
-    },
-    {
-        path: "Specimen.md",
-        element: <Navigate to="/howto/specimen" replace/>
-    },
-    {
-        path: "/howto/specimen",
-        element: <MDElement path="HowTo/Specimen.md"/>
-    },
-    {
-        path: "Image.md",
-        element: <Navigate to="/howto/image" replace/>
-    },
-    {
-        path: "/howto/image",
-        element: <MDElement path="HowTo/Image.md"/>
-    },
-    {
-        path: "Description.md",
-        element: <Navigate to="/howto/description" replace/>
-    },
-    {
-        path: "/howto/description",
-        element: <MDElement path="HowTo/Description.md"/>
-    },
-    {
-        path: "OTU.md",
-        element: <Navigate to="/howto/otu" replace/>
-    },
-    {
-        path: "/howto/otu",
-        element: <MDElement path="HowTo/OTU.md"/>
-    },
-    {
-        path: "Schema.md",
-        element: <Navigate to="/howto/schema" replace/>
-    },
-    {
-        path: "/howto/schema",
-        element: <MDElement path="HowTo/Schema.md"/>
-    },
-    {
-        path: "Character.md",
-        element: <Navigate to="/howto/character" replace/>
-    },
-    {
-        path: "/howto/character",
-        element: <MDElement path="HowTo/Character.md"/>
-    },
-    {
-        path: "State.md",
-        element: <Navigate to="/howto/state" replace/>
-    },
-    {
-        path: "/howto/state",
-        element: <MDElement path="HowTo/State.md"/>
-    },
-    {
-        path: "Synonym.md",
-        element: <Navigate to="/howto/synonym" replace/>
-    },
-    {
-        path: "/howto/synonym",
-        element: <MDElement path="HowTo/Synonym.md"/>
-    },
-    {
-        path: "Comment.md",
-        element: <Navigate to="/howto/comment" replace/>
-    },
-    {
-        path: "/howto/comment",
-        element: <MDElement path="HowTo/Comment.md"/>
-    },
-    {
-        path: "Explore.md",
-        element: <Navigate to="/howto/explore" replace/>
-    },
-    {
-        path: "/howto/explore",
-        element: <MDElement path="HowTo/Explore.md"/>
-    },
-    {
-        path: "PublishedData.md",
-        element: <Navigate to="/howto/publisheddata" replace/>
-    },
-    {
-        path: "/HowTo/PublishedData.md",
-        element: <Navigate to="/howto/publisheddata" replace/>
-    },
-    {
-        path: "/howto/publisheddata",
-        element: <MDElement path="HowTo/PublishedData.md"/>
-    },
-    {
-        path: "ProTips.md",
-        element: <Navigate to="/howto/protips" replace/>
-    },
-    {
-        path: "/HowTo/ProTips.md",
-        element: <Navigate to="/howto/protips" replace/>
-    },
-    {
-        path: "/howto/protips",
-        element: <MDElement path="HowTo/ProTips.md"/>
-    },
-    {
-        path: "NodeTypes.md",
-        element: <Navigate to="/howto/nodetypes" replace/>
-    },
-    {
-        path: "/howto/nodetypes",
-        element: <MDElement path="HowTo/NodeTypes.md"/>
-    },
-    
 ]);
 
 const theme = createTheme({
