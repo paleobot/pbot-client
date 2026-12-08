@@ -16,9 +16,9 @@ CRACO (`craco.config.js`) exists solely to add Node-polyfills (`util`, `stream-b
 
 Runtime: Node ≥ 26.12.1 (`.nvmrc` = `26`, `engines` in `package.json`) — the floor patched against CVE-2026-111497. `nvm use` before `npm` commands.
 
-Deploy is manual on every server: pbotdev (dev) and pbotstage (prod). Update the client checkout to `master`, run `npm run build` on Node 26, and copy `build/` into nginx's web root under `/var/www`. No server runs a client Node process, so `npm start` is only for local development. Branch work happens on `ddm-dev`, and `master` is fast-forwarded to it before deploying.
-
-There is no CI. `.github/workflows/deploy-dev.yaml` is left over from an earlier auto-deploy setup and is not used. It describes the old dev setup (a PM2-run `craco start`), as does the "pbot-client on the dev host" section of `pbot-api/NODE-RUNTIME.md`. Both are out of date.
+Deploys are manual; there is no CI. Branch work happens on `ddm-dev`, and `master` is fast-forwarded to it before deploying.
+- **Dev (pbotdev):** update `~/repos/pbot-api/client` to `master` (`git fetch && git reset --hard origin/master`). PM2 runs `craco start` there (the webpack dev server) on the Node version from this repo's `.nvmrc`. PM2 watch is **off**; webpack's own watcher recompiles `src/` changes. After a dependency change, run `npm ci` and then `pm2 restart pbot-client`. The PM2 entry is in `pbot-api/ecosystem.config.cjs`, and the runbook is the "pbot-client on the dev host" section of `pbot-api/NODE-RUNTIME.md`. Moving dev to a static build like prod was considered and deferred. Because the dev server serves `public/` directly, including the pbot-static clone's `.git`, pbotdev's nginx (configured on the server, not in this repo) denies `.git` paths.
+- **Prod (pbotstage):** update the checkout to `master`, run `npm run build` on Node 26, and copy `build/` into nginx's web root under `/var/www`. No client Node process runs there.
 
 `public/pbot-static/` is a gitignored clone of the separate `paleobot/pbot-static` content repo (help docs, images, the user-guide PDF). It is rendered by `MDElement` (see the "Static docs" section below).
 
