@@ -38,6 +38,7 @@
   "scripts": {
     "start": "craco start",
     "build": "craco build",
+    "postbuild": "rm -rf build/pbot-static/.git",
     "test": "craco test",
     "eject": "react-scripts eject",
     "check:rich-rels": "node scripts/check-rich-rel-map.js"

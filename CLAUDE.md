@@ -7,8 +7,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 This is a Create React App project wrapped with CRACO (package.json scripts use `craco` instead of `react-scripts`):
 
 - `npm start` — dev server on port 3000; proxies `/graphql` to `http://localhost:4001/` (configured via `proxy` in `package.json`)
-- `npm run build` — production build
-- `npm test` — interactive Jest watch mode. Run a single test file with `npm test -- src/App.test.js` or filter by name with `npm test -- -t "pattern"`. There is currently only a smoke test (`src/App.test.js`); `.github/workflows/deploy-dev.yaml` explicitly skips tests.
+- `npm run build` — production build. A `postbuild` script then deletes `build/pbot-static/.git`, because CRA copies all of `public/` (including the pbot-static clone's `.git`) into `build/`.
+- `npm test` — interactive Jest watch mode. Run a single test file with `npm test -- src/App.test.js` or filter by name with `npm test -- -t "pattern"`. Add `--watchAll=false` for a single run. Unit tests exist for `src/util/staticDocPath.js`. The `src/App.test.js` smoke test is stale and currently fails while loading `@react-pdf` under Jest.
 
 `.env` / `env.template` hold `REACT_APP_*` vars (file-size limit, supported image formats) and a currently-unused `PUBLIC_GROUP_ID` (the public group id is fetched at runtime — see `GlobalContext`).
 
@@ -16,11 +16,11 @@ CRACO (`craco.config.js`) exists solely to add Node-polyfills (`util`, `stream-b
 
 Runtime: Node ≥ 26.12.1 (`.nvmrc` = `26`, `engines` in `package.json`) — the floor patched against CVE-2026-111497. `nvm use` before `npm` commands.
 
-Deploy:
-- **Dev:** pushes to `master` trigger `.github/workflows/deploy-dev.yaml`, which SSHes into the dev host and does `git fetch && git reset --hard origin/master` in `repos/pbot-api/client`. There, PM2 runs `craco start` (the webpack dev server) on the Node selected by this repo's `.nvmrc`, with PM2 watch **off** — webpack's own watcher recompiles `src/` changes. Dependency changes need a manual `npm ci` + `pm2 restart pbot-client`. The PM2 entry lives in `pbot-api/ecosystem.config.cjs`; the runbook is `pbot-api/NODE-RUNTIME.md` ("pbot-client on the dev host").
-- **Prod:** serves a static `npm run build` output through nginx; no client Node process.
+Deploy is manual on every server (pbotdev, pbotstage). Update the client checkout to `master`, run `npm run build` on Node 26, and copy `build/` into nginx's web root under `/var/www`. No server runs a client Node process, so `npm start` is only for local development. Branch work happens on `ddm-dev`, and `master` is fast-forwarded to it before deploying.
 
-There is no build step in CI.
+There is no CI. `.github/workflows/deploy-dev.yaml` is left over from an earlier auto-deploy setup and is not used. It describes the old dev setup (a PM2-run `craco start`), as does the "pbot-client on the dev host" section of `pbot-api/NODE-RUNTIME.md`. Both are out of date.
+
+`public/pbot-static/` is a gitignored clone of the separate `paleobot/pbot-static` content repo (help docs, images, the user-guide PDF). It is rendered by `MDElement` (see the "Static docs" section below).
 
 ## Architecture
 
@@ -37,7 +37,8 @@ The GraphQL server lives at `/home/douglas/repos/pbot-api` (same parent dir as t
 - `/` → `App` (nav, footer, auth/global providers) with nested children
 - `/query/<entity>` and `/mutate/<entity>` → `PBOTInterface` with `formClass="query"` or `"mutate"`, then `Action` picks the concrete form
 - `/query/<entity>/:id` → top-level `*DirectQueryResults` components (NOT nested under `App`, because they're standalone landing pages, not embedded in the workbench)
-- `*.md` legacy paths (`Register.md`, `OTU.md`, …) redirect to `/howto/<topic>` which renders a markdown doc via `MDElement`
+- `/docs/*` → `DocPage`, which renders any pbot-static markdown file by path (inside `App`, so the pages get the header and footer)
+- `*.md` legacy paths (`Register.md`, `OTU.md`, …) redirect to `/howto/<topic>`, which renders a markdown doc via `MDElement`. These are kept for old bookmarks; new docs don't need routes.
 
 The MUI theme (colors, default `TextField` variant = `standard` with width 400px, green `secondary` = `#66bb6a`) is also defined in `index.js`.
 
@@ -71,6 +72,15 @@ Two React contexts wrap `App`:
 - `GlobalProvider` (`GlobalContext.js`) — on mount, does a plain `fetch('/graphql', …)` (NOT Apollo — see the comment at `GlobalContext.js:44` about Apollo re-querying on every render) to look up the `public` group's `pbotID`, exposed as `publicGroupID`. Most queries need this to scope results.
 
 `App.js` also validates the `PBOTMe` UUID in `localStorage` on each mount and clears `PBOTMe`/`PBOTMutationToken` if it doesn't match a UUID v1-5 pattern.
+
+### Static docs
+
+`MDElement` fetches `/pbot-static/<path>` and renders it with `markdown-to-jsx`. Its `a` and `img` overrides, which also apply to raw HTML tags, resolve targets the way GitHub does, using `resolveStaticPath` in `src/util/staticDocPath.js`:
+- A relative target resolves against the document's own folder.
+- A target starting with `/` resolves against the pbot-static root.
+- External, `mailto:`, `#` and `/pbot-static/...` targets are left unchanged.
+
+A resolved `.md` link becomes a router `<Link>` to `/docs/...`. Any other resolved file becomes `/pbot-static/...` and opens in a new tab. An HTML response, which is the server's fallback page for unknown paths, is treated as not found. Content authors should use plain relative links, which work on GitHub and in the app. Spec: `openspec/specs/static-doc-rendering/spec.md`.
 
 ### OpenSpec
 
